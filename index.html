@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil Entrepreneurial</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F5F0;--surface:#FFFFFF;--ink:#1A1A18;--ink2:#4A4A46;--ink3:#8A8A84;
+  --accent:#1A3A2A;--accent-l:#E8F0EC;--accent-m:#2D6B4A;
+  --warn:#8B3A1A;--warn-l:#F5EBE5;
+  --border:rgba(26,26,24,0.10);--r:12px;--rl:20px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:16px;line-height:1.6}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+
+/* INTRO */
+#screen-intro{align-items:center;justify-content:center;padding:2rem 1.5rem}
+.intro-card{background:var(--surface);border-radius:var(--rl);padding:3rem 3.5rem;max-width:600px;width:100%;border:1px solid var(--border)}
+.badge{display:inline-block;font-size:11px;font-weight:500;letter-spacing:.10em;text-transform:uppercase;color:var(--accent-m);background:var(--accent-l);padding:5px 14px;border-radius:20px;margin-bottom:1.5rem}
+h1.title{font-family:'DM Serif Display',serif;font-size:36px;line-height:1.15;margin-bottom:.75rem}
+.sub{font-size:15px;color:var(--ink2);line-height:1.7;margin-bottom:2rem}
+.form-section{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:1.5rem 0 1rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.form-row{margin-bottom:1.25rem}
+.form-label{display:block;font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--ink2);margin-bottom:6px;text-transform:uppercase}
+.form-input,.form-select{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--ink);background:var(--bg);outline:none;transition:border-color .2s;appearance:none}
+.form-input:focus,.form-select:focus{border-color:var(--accent-m);background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.btn-primary{width:100%;padding:14px 24px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;margin-top:.5rem;transition:background .2s}
+.btn-primary:hover{background:var(--accent-m)}
+.intro-note{font-size:12px;color:var(--ink3);margin-top:1.25rem;text-align:center}
+.err{color:#B54030;font-size:13px;margin-top:.75rem;display:none;padding:8px 12px;background:#F5EBE8;border-radius:6px}
+
+/* TEST */
+.test-header{background:var(--surface);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.brand{font-family:'DM Serif Display',serif;font-size:17px}
+.step-label{font-size:13px;color:var(--ink3);font-weight:500}
+.prog-wrap{height:3px;background:var(--border);position:sticky;top:57px;z-index:9}
+.prog-fill{height:100%;background:var(--accent-m);transition:width .4s ease;width:0%}
+.test-body{flex:1;padding:3rem 1.5rem;display:flex;justify-content:center}
+.test-inner{max-width:680px;width:100%}
+.dim-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-m);background:var(--accent-l);padding:5px 14px;border-radius:20px;margin-bottom:1rem}
+.dim-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--accent-m);color:#fff;border-radius:50%;font-size:11px;font-weight:500}
+h2.dim-title{font-family:'DM Serif Display',serif;font-size:28px;color:var(--ink);margin-bottom:.5rem;line-height:1.2}
+.dim-desc{font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:1.5rem}
+.scale-legend{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:1.5rem}
+.q-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem 1.5rem;margin-bottom:1rem;transition:border-color .2s}
+.q-block.done{border-color:rgba(45,107,74,.30)}
+.q-text{font-size:15px;color:var(--ink);margin-bottom:1rem;line-height:1.6}
+.likert{display:flex;gap:8px}
+.lbtn{flex:1;height:42px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.lbtn:hover{border-color:var(--accent-m);color:var(--accent-m);background:var(--accent-l)}
+.lbtn.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.test-footer{background:var(--surface);border-top:1px solid var(--border);padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;bottom:0}
+.btn-sec{padding:11px 22px;border:1px solid var(--border);border-radius:8px;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink2);cursor:pointer;transition:all .15s}
+.btn-sec:hover{border-color:var(--ink2);color:var(--ink)}
+.btn-next{padding:11px 28px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;opacity:.35;pointer-events:none}
+.btn-next.ready{opacity:1;pointer-events:all}
+.btn-next.ready:hover{background:var(--accent-m)}
+.foot-count{font-size:13px;color:var(--ink3)}
+.foot-count b{color:var(--accent-m)}
+
+/* REPORT */
+.report-hero{background:var(--accent);padding:3.5rem 2rem 4rem;color:#fff;text-align:center}
+.hero-eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin-bottom:1rem}
+.hero-name{font-family:'DM Serif Display',serif;font-size:38px;margin-bottom:.25rem}
+.hero-sub{font-size:14px;opacity:.65;margin-bottom:2.5rem}
+.score-pill{display:inline-flex;align-items:center;gap:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:50px;padding:10px 24px}
+.score-num{font-family:'DM Serif Display',serif;font-size:32px;line-height:1}
+.score-lbl{font-size:13px;opacity:.75;text-align:left;line-height:1.4}
+.r-body{max-width:820px;margin:0 auto;padding:3rem 1.5rem 4rem;width:100%}
+.r-sec{font-size:11px;font-weight:500;letter-spacing:.10em;text-transform:uppercase;color:var(--ink3);margin-bottom:1.25rem;margin-top:2.5rem}
+.card-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:2rem}
+.radar-wrap{position:relative;width:100%;max-width:500px;height:400px;margin:0 auto}
+.dims-table{width:100%;border-collapse:collapse}
+.dims-table tr{border-bottom:1px solid var(--border)}
+.dims-table tr:last-child{border-bottom:none}
+.dims-table td{padding:1rem 0;vertical-align:middle}
+.dname{font-size:14px;font-weight:500;width:210px}
+.dbar-td{padding:0 1.5rem}
+.dbar-bg{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.dbar-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0%}
+.dscore{font-size:13px;font-weight:500;white-space:nowrap;width:140px;text-align:right}
+.zbadge{display:inline-block;font-size:10px;font-weight:500;padding:3px 9px;border-radius:12px;letter-spacing:.04em;margin-left:8px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.narr-card{border-radius:var(--r);padding:1.5rem;border:1px solid transparent}
+.narr-card.f{background:var(--accent-l);border-color:rgba(45,107,74,.15)}
+.narr-card.w{background:var(--warn-l);border-color:rgba(139,58,26,.15)}
+.narr-title{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-bottom:1rem}
+.narr-card.f .narr-title{color:var(--accent-m)}
+.narr-card.w .narr-title{color:var(--warn)}
+.nitem{display:flex;align-items:flex-start;gap:10px;margin-bottom:.85rem;font-size:13px;line-height:1.6}
+.nitem:last-child{margin-bottom:0}
+.ndot{width:6px;height:6px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.narr-card.f .ndot{background:var(--accent-m)}
+.narr-card.w .ndot{background:var(--warn)}
+.ntext{color:var(--ink2)}
+.nname{font-weight:500;color:var(--ink)}
+.t-list,.a-list{display:flex;flex-direction:column;gap:10px}
+.t-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid;border-radius:var(--r);padding:1.25rem 1.5rem;display:flex;gap:1rem;align-items:flex-start}
+.t-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;font-weight:700}
+.t-title{font-size:14px;font-weight:500;margin-bottom:4px}
+.t-desc{font-size:13px;color:var(--ink2);line-height:1.6}
+.a-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem 1.5rem;display:flex;gap:1.25rem;align-items:flex-start}
+.a-num{width:32px;height:32px;border-radius:8px;background:var(--accent-l);color:var(--accent-m);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.a-tag{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-m);margin-bottom:5px}
+.a-text{font-size:13px;color:var(--ink2);line-height:1.65}
+
+/* ALERTE BIAIS */
+.bias-alert{background:#FFF8E8;border:1px solid rgba(200,136,42,.35);border-radius:var(--r);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:none}
+.bias-alert.show{display:block}
+.bias-alert-title{font-size:13px;font-weight:500;color:#7A5C1A;margin-bottom:4px}
+.bias-alert-text{font-size:12px;color:#9A7C3A;line-height:1.6}
+
+/* EXPORT */
+.export-bar{background:var(--surface);border-top:1px solid var(--border);padding:1.25rem 2rem;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn-export{padding:10px 22px;border:1px solid var(--border);border-radius:8px;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .15s}
+.btn-export:hover{border-color:var(--accent-m);color:var(--accent-m);background:var(--accent-l)}
+.btn-export.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-export.primary:hover{background:var(--accent-m)}
+
+.r-footer{font-size:11px;color:var(--ink3);line-height:1.7;border-top:1px solid var(--border);padding-top:1.5rem;margin-top:2.5rem}
+.fade{animation:fi .35s ease forwards}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+  .intro-card{padding:2rem 1.5rem}
+  h1.title{font-size:26px}
+  .row2,.row3{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .test-body{padding:1.5rem 1rem}
+  .test-footer{padding:1rem}
+  .dname{width:110px;font-size:12px}
+  .hero-name{font-size:26px}
+}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-card fade">
+    <div class="badge">&#201;tude pilote &mdash; Phase 1</div>
+    <h1 class="title">Profil Entrepreneurial</h1>
+    <p class="sub">56 questions &middot; ~15 minutes<br>
+    Merci de participer &#224; cette &#233;tude de validation. Vos r&#233;ponses sont anonymis&#233;es et utilis&#233;es uniquement &#224; des fins de recherche.</p>
+
+    <div class="form-section">Informations personnelles</div>
+    <div class="row2">
+      <div class="form-row">
+        <label class="form-label">Pr&#233;nom</label>
+        <input class="form-input" id="f-prenom" type="text" placeholder="Marie" autocomplete="given-name">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Nom</label>
+        <input class="form-input" id="f-nom" type="text" placeholder="Dupont" autocomplete="family-name">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Email</label>
+      <input class="form-input" id="f-email" type="email" placeholder="marie@entreprise.com">
+    </div>
+
+    <div class="form-section">Contexte professionnel</div>
+    <div class="row2">
+      <div class="form-row">
+        <label class="form-label">Poste actuel</label>
+        <input class="form-input" id="f-poste" type="text" placeholder="Chef de projet">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Entreprise / &#201;tablissement</label>
+        <input class="form-input" id="f-entreprise" type="text" placeholder="Organisation">
+      </div>
+    </div>
+    <div class="row3">
+      <div class="form-row">
+        <label class="form-label">Statut</label>
+        <select class="form-select" id="f-statut">
+          <option value="">-- S&#233;lectionner --</option>
+          <option value="etudiant">&#201;tudiant(e)</option>
+          <option value="salarie">Salari&#233;(e)</option>
+          <option value="entrepreneur">Entrepreneur(e) actif(ve)</option>
+          <option value="independant">Ind&#233;pendant(e) / Freelance</option>
+          <option value="autre">Autre</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">&#194;ge</label>
+        <select class="form-select" id="f-age">
+          <option value="">-- S&#233;lectionner --</option>
+          <option value="18-24">18-24 ans</option>
+          <option value="25-34">25-34 ans</option>
+          <option value="35-44">35-44 ans</option>
+          <option value="45-54">45-54 ans</option>
+          <option value="55+">55 ans et plus</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Genre</label>
+        <select class="form-select" id="f-genre">
+          <option value="">-- S&#233;lectionner --</option>
+          <option value="f">Femme</option>
+          <option value="m">Homme</option>
+          <option value="autre">Autre / Non sp&#233;cifi&#233;</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-section">Activit&#233; entrepreneuriale</div>
+    <div class="form-row">
+      <label class="form-label">Au cours des 12 derniers mois, avez-vous lanc&#233;, co-lanc&#233; ou s&#233;rieusement engag&#233; un projet entrepreneurial ?</label>
+      <select class="form-select" id="f-acte">
+        <option value="">-- S&#233;lectionner --</option>
+        <option value="oui">Oui, projet lanc&#233; / en activit&#233;</option>
+        <option value="encours">En cours / phase de lancement</option>
+        <option value="non">Non, pas encore</option>
+        <option value="envisage">J&apos;envisage de le faire dans les 6 prochains mois</option>
+      </select>
+    </div>
+
+    <div class="err" id="form-err">Merci de renseigner tous les champs obligatoires (pr&#233;nom, nom, email, statut, &#226;ge, acte entrepreneurial).</div>
+    <button class="btn-primary" id="btn-start">Commencer le test</button>
+    <p class="intro-note">Donn&#233;es collect&#233;es dans le cadre d&apos;une &#233;tude de validation psychom&#233;trique &mdash; usage strictement confidentiel.</p>
+  </div>
+</div>
+
+<!-- TEST -->
+<div id="screen-test" class="screen">
+  <div class="test-header">
+    <div class="brand">Profil Entrepreneurial</div>
+    <div class="step-label" id="hdr-step">Section 1 / 11</div>
+  </div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog-fill"></div></div>
+  <div class="test-body">
+    <div class="test-inner" id="test-inner"></div>
+  </div>
+  <div class="test-footer">
+    <button class="btn-sec" id="btn-prev">&#8592; Pr&#233;c&#233;dent</button>
+    <div class="foot-count" id="foot-count"></div>
+    <button class="btn-next" id="btn-next">Suivant &#8594;</button>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div id="screen-report" class="screen">
+  <div class="report-hero">
+    <div class="hero-eyebrow">Profil entrepreneurial &middot; R&#233;sultats</div>
+    <div class="hero-name" id="r-name"></div>
+    <div class="hero-sub" id="r-meta"></div>
+    <div class="score-pill">
+      <div class="score-num" id="r-global"></div>
+      <div class="score-lbl">Indice de maturit&#233;<br>entrepreneuriale / 5</div>
+    </div>
+  </div>
+
+  <div class="r-body">
+    <div class="bias-alert" id="bias-alert">
+      <div class="bias-alert-title">Note m&#233;thodologique &mdash; Biais de d&#233;sirabilit&#233; sociale d&#233;tect&#233;</div>
+      <div class="bias-alert-text">Vos r&#233;ponses pr&#233;sentent un score &#233;lev&#233; sur l&apos;&#233;chelle de contr&#244;le (&#233;chelle de Marlowe-Crowne). Cela peut indiquer une tendance &#224; vous pr&#233;senter favorablement. Interpr&#233;tez les r&#233;sultats ci-dessous avec prudence et utilisez-les comme point de d&#233;part d&apos;une r&#233;flexion plut&#244;t que comme un diagnostic d&#233;finitif.</div>
+    </div>
+
+    <div class="r-sec">Courbe du profil</div>
+    <div class="card-box"><div class="radar-wrap"><canvas id="radarChart"></canvas></div></div>
+
+    <div class="r-sec">D&#233;tail par dimension</div>
+    <div class="card-box" style="padding:1.5rem 2rem"><table class="dims-table" id="dims-table"></table></div>
+
+    <div class="r-sec">Forces et points &#224; d&#233;velopper</div>
+    <div class="two-col" id="forces-wrap"></div>
+
+    <div class="r-sec">Tensions identifi&#233;es</div>
+    <div class="t-list" id="t-list"></div>
+
+    <div class="r-sec">Pistes d&apos;action prioritaires</div>
+    <div class="a-list" id="a-list"></div>
+
+    <div class="r-footer">
+      Ce rapport est g&#233;n&#233;r&#233; &#224; partir de vos r&#233;ponses d&#233;claratives. Il constitue un outil d&apos;exploration et de dialogue, non un diagnostic clinique. Les scores refl&#232;tent une auto-perception &#224; un instant donn&#233; et peuvent &#233;voluer. Toute restitution gagne &#224; &#234;tre enrichie par un &#233;change avec un coach ou un r&#233;f&#233;rent RH.<br><br>
+      <strong>&#201;tude pilote Phase 1</strong> &mdash; Vos donn&#233;es (anonymis&#233;es) contribuent &#224; la validation psychom&#233;trique de cet outil. Merci de votre participation.
+    </div>
+  </div>
+
+  <div class="export-bar">
+    <button class="btn-export" id="btn-copy-data">Copier les donn&#233;es brutes (CSV)</button>
+    <button class="btn-export primary" onclick="window.print()">Imprimer / Exporter PDF</button>
+  </div>
+</div>
+
+<script>
+(function(){
+
+/*                                                    
+   DIMENSIONS ENTREPRENEURIALES (50 items)
+                                                    */
+var DIMS = [
+  {id:"action", label:"Orientation action",
+   desc:"&#201;value la propension &#224; initier, d&#233;cider et avancer sans attendre des conditions id&#233;ales.",
+   qs:[
+    {t:"Lorsqu&apos;une id&#233;e me semble pertinente, j&apos;engage rapidement des premi&#232;res actions concr&#232;tes.", r:false},
+    {t:"Je tends &#224; reporter le d&#233;marrage d&apos;un projet tant que les conditions ne me semblent pas r&#233;unies.", r:true},
+    {t:"J&apos;avance sur un sujet m&#234;me lorsque le cadre n&apos;est pas enti&#232;rement d&#233;fini.", r:false},
+    {t:"La perspective d&apos;agir sans garantie de r&#233;sultat me freine durablement.", r:true},
+    {t:"Je consid&#232;re qu&apos;une action imparfaite aujourd&apos;hui vaut mieux qu&apos;une action parfaite trop tardive.", r:false}
+  ]},
+  {id:"execution", label:"Discipline d&apos;ex&#233;cution",
+   desc:"&#201;value la capacit&#233; &#224; conduire un projet jusqu&apos;&#224; son terme malgr&#233; les distractions.",
+   qs:[
+    {t:"Je m&#232;ne mes projets &#224; leur terme, m&#234;me lorsque l&apos;enthousiasme initial retombe.", r:false},
+    {t:"Je constate r&#233;guli&#232;rement que je laisse des travaux engag&#233;s sans les finaliser.", r:true},
+    {t:"Je priorise mes efforts sur les actions &#224; fort levier plut&#244;t que sur les t&#226;ches accessoires.", r:false},
+    {t:"Je m&apos;engage simultan&#233;ment dans un trop grand nombre de directions, au d&#233;triment de chacune.", r:true},
+    {t:"Lorsque je fixe un objectif op&#233;rationnel, je l&apos;atteins dans le d&#233;lai que je me suis fix&#233;.", r:false}
+  ]},
+  {id:"efficacy", label:"Sentiment d&apos;efficacit&#233;",
+   desc:"&#201;value la confiance dans sa capacit&#233; &#224; produire des r&#233;sultats dans des contextes nouveaux.",
+   qs:[
+    {t:"Face &#224; un probl&#232;me in&#233;dit, j&apos;ai confiance en ma capacit&#233; &#224; trouver une voie de r&#233;solution.", r:false},
+    {t:"Dans des situations que je ne ma&#238;trise pas, je doute fr&#233;quemment de ma capacit&#233; &#224; &#234;tre &#224; la hauteur.", r:true},
+    {t:"Je suis capable d&apos;avancer sur un projet m&#234;me lorsque je ne dispose pas encore de toutes les comp&#233;tences requises.", r:false},
+    {t:"Sans accompagnement ou validation externe, il m&apos;est difficile d&apos;agir avec assurance.", r:true},
+    {t:"Je me suis d&#233;j&#224; engag&#233;(e) avec succ&#232;s dans des d&#233;fis pour lesquels je n&apos;&#233;tais pas initialement pr&#233;par&#233;(e).", r:false}
+  ]},
+  {id:"uncertainty", label:"Tol&#233;rance &#224; l&apos;incertitude",
+   desc:"&#201;value la capacit&#233; &#224; maintenir son efficacit&#233; dans des environnements ambigus ou changeants.",
+   qs:[
+    {t:"Je suis capable de prendre une d&#233;cision engageante avec des informations partielles.", r:false},
+    {t:"L&apos;absence de visibilit&#233; sur l&apos;issue d&apos;une situation affecte significativement ma capacit&#233; &#224; agir.", r:true},
+    {t:"Je maintiens mon niveau d&apos;efficacit&#233; m&#234;me lorsque les r&#232;gles du jeu &#233;voluent en cours de route.", r:false},
+    {t:"J&apos;&#233;prouve le besoin de disposer d&apos;un cadre clair et stable avant de m&apos;engager pleinement.", r:true},
+    {t:"Je per&#231;ois l&apos;ambigu&#239;t&#233; d&apos;une situation comme une donn&#233;e &#224; g&#233;rer plut&#244;t que comme un obstacle.", r:false}
+  ]},
+  {id:"risk", label:"Engagement face au risque",
+   desc:"&#201;value la disposition &#224; s&apos;engager dans des situations &#224; issue incertaine avec un risque calcul&#233;.",
+   qs:[
+    {t:"Je m&apos;engage dans des initiatives dont l&apos;issue est incertaine d&#232;s lors que le potentiel me semble r&#233;el.", r:false},
+    {t:"La perspective d&apos;un &#233;chec visible me conduit g&#233;n&#233;ralement &#224; ne pas tenter.", r:true},
+    {t:"Je suis pr&#234;t(e) &#224; saisir une opportunit&#233; imparfaite plut&#244;t que d&apos;attendre une occasion sans risque.", r:false},
+    {t:"Je privil&#233;gie les choix qui pr&#233;servent ma s&#233;curit&#233; au d&#233;triment d&apos;options plus ambitieuses.", r:true},
+    {t:"Si j&apos;avais l&apos;opportunit&#233; de lancer un projet prometteur, je serais pr&#234;t(e) &#224; accepter une baisse de revenu temporaire.", r:false}
+  ]},
+  {id:"learning", label:"Agilit&#233; apprenante",
+   desc:"&#201;value la capacit&#233; &#224; ajuster ses comportements en int&#233;grant activement les retours d&apos;exp&#233;rience.",
+   qs:[
+    {t:"Lorsqu&apos;une approche ne produit pas les r&#233;sultats attendus, je l&apos;ajuste sans tarder.", r:false},
+    {t:"J&apos;ai tendance &#224; maintenir ma fa&#231;on de faire m&#234;me face &#224; des signaux indiquant qu&apos;elle est inefficace.", r:true},
+    {t:"J&apos;apprends efficacement en testant directement plut&#244;t qu&apos;en planifiant longuement.", r:false},
+    {t:"Je remets rarement en question mes m&#233;thodes de travail, m&#234;me lorsque les r&#233;sultats sont d&#233;cevants.", r:true},
+    {t:"Je sollicite r&#233;guli&#232;rement des retours ext&#233;rieurs pour identifier des angles morts dans mon approche.", r:false}
+  ]},
+  {id:"opportunity", label:"Orientation opportunit&#233;",
+   desc:"&#201;value la capacit&#233; &#224; d&#233;tecter, connecter et qualifier des opportunit&#233;s dans des environnements complexes.",
+   qs:[
+    {t:"Je per&#231;ois des opportunit&#233;s potentielles l&#224; o&#249; d&apos;autres voient des contraintes ou des obstacles.", r:false},
+    {t:"Mon environnement proche me semble rarement porteur d&apos;opportunit&#233;s nouvelles &#224; saisir.", r:true},
+    {t:"Je suis capable d&apos;&#233;tablir des connexions entre des domaines ou des informations apparemment sans lien.", r:false},
+    {t:"Je concentre mon attention sur ce qui est imm&#233;diatement visible, sans chercher &#224; explorer au-del&#224;.", r:true},
+    {t:"Je prends le temps d&apos;observer les signaux faibles dans mon secteur ou mon environnement.", r:false}
+  ]},
+  {id:"influence", label:"Influence et mobilisation",
+   desc:"&#201;value la capacit&#233; &#224; engager, convaincre et mobiliser des parties prenantes autour d&apos;un projet.",
+   qs:[
+    {t:"Je parviens &#224; susciter l&apos;adh&#233;sion d&apos;autres personnes autour d&apos;un projet que je porte.", r:false},
+    {t:"Je pr&#233;f&#232;re avancer seul(e) sur un projet plut&#244;t que d&apos;investir du temps &#224; mobiliser des collaborateurs.", r:true},
+    {t:"Je prends l&apos;initiative d&apos;interactions dans lesquelles je dois d&#233;fendre une position ou solliciter une d&#233;cision.", r:false},
+    {t:"Les situations o&#249; je dois convaincre ou n&#233;gocier me demandent un effort disproportionn&#233;.", r:true},
+    {t:"Je suis en mesure d&apos;adapter mon discours selon les motivations et les attentes de mon interlocuteur.", r:false}
+  ]},
+  {id:"autonomy", label:"Autonomie et locus interne",
+   desc:"&#201;value la tendance &#224; s&apos;attribuer la responsabilit&#233; de ses r&#233;sultats et &#224; agir sans d&#233;pendance au contexte.",
+   qs:[
+    {t:"Je prends des initiatives sans attendre qu&apos;une autorit&#233; me les valide ou me les sugg&#232;re.", r:false},
+    {t:"J&apos;ai besoin d&apos;un cadre institutionnel ou hi&#233;rarchique clair pour fonctionner efficacement.", r:true},
+    {t:"Je me consid&#232;re comme le principal responsable de mes succ&#232;s comme de mes &#233;checs professionnels.", r:false},
+    {t:"Je tends &#224; attribuer mes difficult&#233;s &#224; des facteurs ext&#233;rieurs sur lesquels je n&apos;ai pas de prise.", r:true},
+    {t:"M&#234;me dans un environnement contraignant, je trouve des marges d&apos;action pour avancer sur ce qui m&apos;importe.", r:false}
+  ]},
+  {id:"grit", label:"Pers&#233;v&#233;rance et r&#233;silience",
+   desc:"&#201;value la capacit&#233; &#224; maintenir ses efforts dans la dur&#233;e face aux obstacles et &#224; la lenteur des r&#233;sultats.",
+   qs:[
+    {t:"Je maintiens mes efforts sur un projet m&#234;me lorsque les r&#233;sultats se font attendre.", r:false},
+    {t:"Face &#224; un obstacle r&#233;p&#233;t&#233;, j&apos;abandonne l&apos;objectif plut&#244;t que de chercher une voie alternative.", r:true},
+    {t:"Un &#233;chec ne remet pas en cause mon engagement sur l&apos;objectif de fond.", r:false},
+    {t:"Lorsqu&apos;un projet traverse une p&#233;riode difficile, je tends &#224; r&#233;orienter mon &#233;nergie vers autre chose.", r:true},
+    {t:"Je suis capable de distinguer une pers&#233;v&#233;rance productive d&apos;un ent&#234;tement contre-productif.", r:false}
+  ]}
+];
+
+/*                                                    
+   ECHELLE DE MARLOWE-CROWNE (6 items)   section 11
+   Intitul&#233; neutre pour ne pas alerter le r&#233;pondant
+                                                    */
+var MC_SECTION = {
+  id:"mc",
+  label:"Habitudes et comportements",
+  desc:"Ces quelques questions portent sur vos habitudes quotidiennes. R&#233;pondez spontan&#233;ment.",
+  qs:[
+    {t:"Il m&apos;arrive parfois de remettre &#224; demain ce que je devrais faire aujourd&apos;hui.", r:true},
+    {t:"Je n&apos;ai jamais dit du mal de quelqu&apos;un derri&#232;re son dos.", r:false},
+    {t:"Il m&apos;arrive de ressentir de la jalousie face &#224; la r&#233;ussite ou &#224; la chance des autres.", r:true},
+    {t:"Je suis toujours poli(e) et agr&#233;able, m&#234;me avec des personnes difficiles.", r:false},
+    {t:"Il m&apos;arrive de douter du bien-fond&#233; de certaines de mes d&#233;cisions pass&#233;es.", r:true},
+    {t:"Je n&apos;ai jamais profit&#233; d&apos;une situation pour en tirer un avantage personnel au d&#233;triment d&apos;autrui.", r:false}
+  ]
+};
+
+/* Toutes les sections = 10 dimensions + MC */
+var ALL_SECTIONS = DIMS.concat([MC_SECTION]);
+
+function zone(s){
+  if(s>=4) return {label:"Force av\u00e9r\u00e9e",bar:"#2D6B4A",bb:"#E8F0EC",bt:"#085041"};
+  if(s>=3) return {label:"Fonctionnel",      bar:"#5A9B7A",bb:"#EDF5F0",bt:"#1A5A3A"};
+  if(s>=2) return {label:"Fragilit\u00e9",   bar:"#C8882A",bb:"#F5EFE0",bt:"#6B4A10"};
+  return         {label:"Friction forte",    bar:"#B54030",bb:"#F5EBE8",bt:"#7A2A1A"};
+}
+
+var cur=0, ans={}, user={}, chart=null;
+function $(i){return document.getElementById(i);}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+$('btn-start').addEventListener('click',function(){
+  var p=$('f-prenom').value.trim();
+  var n=$('f-nom').value.trim();
+  var e=$('f-email').value.trim();
+  var st=$('f-statut').value;
+  var ag=$('f-age').value;
+  var ac=$('f-acte').value;
+  if(!p||!n||!e||!st||!ag||!ac){
+    $('form-err').style.display='block';
+    return;
+  }
+  $('form-err').style.display='none';
+  user={
+    name:p+' '+n, email:e,
+    poste:$('f-poste').value.trim(),
+    ent:$('f-entreprise').value.trim(),
+    statut:st, age:ag,
+    genre:$('f-genre').value,
+    acte:ac,
+    timestamp:new Date().toISOString()
+  };
+  showScreen('screen-test');
+  renderSection(0);
+});
+
+$('btn-prev').addEventListener('click',function(){if(cur>0){renderSection(cur-1);window.scrollTo(0,0);}});
+$('btn-next').addEventListener('click',function(){
+  if(!$('btn-next').classList.contains('ready'))return;
+  if(cur<ALL_SECTIONS.length-1){renderSection(cur+1);window.scrollTo(0,0);}
+  else buildReport();
+});
+
+function renderSection(idx){
+  cur=idx;
+  var sec=ALL_SECTIONS[idx];
+  var total=ALL_SECTIONS.length;
+  var isMC=(sec.id==='mc');
+
+  $('hdr-step').textContent=(isMC?'Section':'Dimension')+' '+(idx+1)+' / '+total;
+  $('prog-fill').style.width=((idx)/total*100)+'%';
+  $('btn-prev').style.visibility=idx===0?'hidden':'visible';
+  $('btn-next').innerHTML=idx===total-1?'Voir mes r\u00e9sultats &#8594;':'Suivant &#8594;';
+
+  var inner=$('test-inner');
+  inner.innerHTML='';
+  inner.className='test-inner fade';
+
+  var hd=document.createElement('div');
+  if(isMC){
+    hd.innerHTML='<div class="dim-tag">Section '+(idx+1)+'</div>'
+      +'<h2 class="dim-title">'+sec.label+'</h2>'
+      +'<p class="dim-desc">'+sec.desc+'</p>';
+  } else {
+    hd.innerHTML='<div class="dim-tag"><span class="dim-num">'+(idx+1)+'</span>'+sec.label+'</div>'
+      +'<h2 class="dim-title">'+sec.label+'</h2>'
+      +'<p class="dim-desc">'+sec.desc+'</p>';
+  }
+  inner.appendChild(hd);
+
+  var leg=document.createElement('div');
+  leg.className='scale-legend';
+  leg.innerHTML='<span>1 &#8212; Pas du tout d&apos;accord</span><span>5 &#8212; Tout &#224; fait d&apos;accord</span>';
+  inner.appendChild(leg);
+
+  sec.qs.forEach(function(q,qi){
+    var key=sec.id+'-'+qi;
+    var block=document.createElement('div');
+    block.className='q-block'+(ans[key]?' done':'');
+    block.id='qb-'+key;
+    var qt=document.createElement('div');
+    qt.className='q-text';
+    qt.innerHTML=q.t;
+    block.appendChild(qt);
+    var lik=document.createElement('div');
+    lik.className='likert';
+    [1,2,3,4,5].forEach(function(v){
+      var btn=document.createElement('button');
+      btn.className='lbtn'+(ans[key]===v?' sel':'');
+      btn.textContent=v;
+      btn.setAttribute('data-key',key);
+      btn.setAttribute('data-val',v);
+      btn.setAttribute('data-qi',qi);
+      btn.addEventListener('click',function(){
+        var k=this.getAttribute('data-key');
+        var val=parseInt(this.getAttribute('data-val'));
+        var qiL=parseInt(this.getAttribute('data-qi'));
+        ans[k]=val;
+        document.getElementById('qb-'+k).classList.add('done');
+        document.getElementById('qb-'+k).querySelectorAll('.lbtn').forEach(function(b){
+          b.classList.toggle('sel',parseInt(b.getAttribute('data-val'))===val);
+        });
+        updateNext(); updateCount();
+        var secNow=ALL_SECTIONS[cur];
+        for(var j=qiL+1;j<secNow.qs.length;j++){
+          var nk=secNow.id+'-'+j;
+          if(!ans[nk]){var el=document.getElementById('qb-'+nk);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});break;}
+        }
+      });
+      lik.appendChild(btn);
+    });
+    block.appendChild(lik);
+    inner.appendChild(block);
+  });
+  updateNext(); updateCount();
+}
+
+function countDone(){
+  var sec=ALL_SECTIONS[cur], n=0;
+  sec.qs.forEach(function(q,qi){if(ans[sec.id+'-'+qi])n++;});
+  return n;
+}
+function updateNext(){$('btn-next').classList.toggle('ready',countDone()===ALL_SECTIONS[cur].qs.length);}
+function updateCount(){$('foot-count').innerHTML='<b>'+countDone()+'</b> / '+ALL_SECTIONS[cur].qs.length+' r\u00e9ponses';}
+
+function computeScores(){
+  return DIMS.map(function(dim){
+    var t=0;
+    dim.qs.forEach(function(q,qi){var raw=ans[dim.id+'-'+qi]||3;t+=q.r?6-raw:raw;});
+    return Math.round(t/5*100)/100;
+  });
+}
+
+/* Score Marlowe-Crowne : items directs = score face valeur haute
+   items (r) = score inverse. Max = 6. Seuil alerte >= 4 */
+function computeMC(){
+  var score=0;
+  MC_SECTION.qs.forEach(function(q,qi){
+    var raw=ans['mc-'+qi]||3;
+    var val=q.r?(raw<=2?1:0):(raw>=4?1:0);
+    score+=val;
+  });
+  return score;
+}
+
+function buildCSV(scores, mcScore){
+  var headers=['timestamp','prenom_nom','email','poste','entreprise','statut','age','genre','acte_entrepreneurial','mc_score','mc_alerte'];
+  DIMS.forEach(function(d){headers.push('score_'+d.id);});
+  ALL_SECTIONS.forEach(function(sec){
+    sec.qs.forEach(function(q,qi){headers.push(sec.id+'_q'+(qi+1)+(q.r?'_R':''));});
+  });
+
+  var row=[
+    user.timestamp,
+    '"'+user.name+'"',
+    user.email,
+    '"'+(user.poste||'')+'"',
+    '"'+(user.ent||'')+'"',
+    user.statut, user.age, user.genre||'',
+    user.acte,
+    mcScore,
+    mcScore>=4?'OUI':'NON'
+  ];
+  scores.forEach(function(s){row.push(s.toFixed(2));});
+  ALL_SECTIONS.forEach(function(sec){
+    sec.qs.forEach(function(q,qi){row.push(ans[sec.id+'-'+qi]||'');});
+  });
+  return headers.join(',')+'\n'+row.join(',');
+}
+
+function buildReport(){
+  var scores=computeScores();
+  var mcScore=computeMC();
+  var global=Math.round(scores.reduce(function(a,b){return a+b;},0)/scores.length*10)/10;
+
+  $('r-name').textContent=user.name;
+  var meta=[user.poste,user.ent].filter(Boolean).join(' \u00b7 ');
+  $('r-meta').textContent=(meta||user.email)+' \u00b7 '+labelStatut(user.statut);
+  $('r-global').textContent=global.toFixed(1);
+
+  /* Alerte biais */
+  if(mcScore>=4){$('bias-alert').classList.add('show');}
+
+  showScreen('screen-report');
+
+  /* TABLEAU DIMENSIONS */
+  var table=$('dims-table');
+  table.innerHTML='';
+  DIMS.forEach(function(dim,i){
+    var s=scores[i],z=zone(s),pct=((s-1)/4*100).toFixed(1);
+    var tr=document.createElement('tr');
+    var labelDiv=document.createElement('div');
+    labelDiv.innerHTML=dim.label;
+    tr.innerHTML='<td class="dname">'+labelDiv.textContent+'</td>'
+      +'<td class="dbar-td"><div class="dbar-bg"><div class="dbar-fill" data-w="'+pct+'" style="background:'+z.bar+'"></div></div></td>'
+      +'<td class="dscore">'+s.toFixed(1)+'<span class="zbadge" style="background:'+z.bb+';color:'+z.bt+'">'+z.label+'</span></td>';
+    table.appendChild(tr);
+  });
+  setTimeout(function(){
+    document.querySelectorAll('.dbar-fill').forEach(function(el){el.style.width=el.getAttribute('data-w')+'%';});
+  },200);
+
+  /* FORCES & WEAK */
+  var sorted=DIMS.map(function(d,i){return{d:d,s:scores[i]};}).sort(function(a,b){return b.s-a.s;});
+  var fD={
+    action:"Vous initiez sans d\u00e9lai. Levier majeur en contexte entrepreneurial.",
+    execution:"Vous finalisez ce que vous commencez. Rare et pr\u00e9cieux.",
+    efficacy:"Vous faites confiance \u00e0 votre capacit\u00e9 \u00e0 r\u00e9soudre, m\u00eame dans l\u2019inconnu.",
+    uncertainty:"Vous \u00eates \u00e0 l\u2019aise dans le flou. Avantage d\u00e9cisif en environnement instable.",
+    risk:"Vous acceptez le risque calcul\u00e9 et saisissez les opportunit\u00e9s imparfaites.",
+    learning:"Forte capacit\u00e9 \u00e0 ajuster et apprendre par l\u2019exp\u00e9rience directe.",
+    opportunity:"Vous rep\u00e9rez ce que d\u2019autres ne voient pas. Instinct entrepreneurial affirm\u00e9.",
+    influence:"Vous mobilisez et convainquez. Levier essentiel pour les projets collectifs.",
+    autonomy:"Vous agissez sans attendre validation. Locus de contr\u00f4le interne bien ancr\u00e9.",
+    grit:"Vous tenez dans la dur\u00e9e. La pers\u00e9v\u00e9rance est un facteur pr\u00e9dictif fort du succ\u00e8s."
+  };
+  var wD={
+    action:"La tendance \u00e0 diff\u00e9rer freine le passage \u00e0 l\u2019acte. Travailler sur le d\u00e9clencheur de l\u2019initiation.",
+    execution:"Finaliser est un d\u00e9fi. La dispersion est identifi\u00e9e comme frein principal.",
+    efficacy:"Le doute en situation nouvelle peut bloquer l\u2019engagement. Construire sur les preuves pass\u00e9es.",
+    uncertainty:"Le besoin de clart\u00e9 peut devenir un frein dans des environnements impr\u00e9visibles.",
+    risk:"L\u2019aversion au risque limite les prises d\u2019initiative. Travailler l\u2019\u00e9valuation r\u00e9aliste des cons\u00e9quences.",
+    learning:"La tendance \u00e0 maintenir ses m\u00e9thodes m\u00eame inefficaces est un frein \u00e0 l\u2019adaptation.",
+    opportunity:"La d\u00e9tection d\u2019opportunit\u00e9s est sous-d\u00e9velopp\u00e9e. Exposez-vous \u00e0 des signaux faibles r\u00e9guli\u00e8rement.",
+    influence:"Convaincre et mobiliser demande encore un effort significatif. Comp\u00e9tence \u00e0 pratiquer d\u00e9lib\u00e9r\u00e9ment.",
+    autonomy:"La d\u00e9pendance au cadre peut limiter l\u2019initiative. Travailler l\u2019attribution interne des r\u00e9sultats.",
+    grit:"La pers\u00e9v\u00e9rance dans la dur\u00e9e est la dimension la plus fragile du profil actuel."
+  };
+
+  var fw=$('forces-wrap');
+  var fH='<div class="narr-card f"><div class="narr-title">Forces identifi\u00e9es</div>';
+  sorted.slice(0,3).forEach(function(x){
+    var lbl=document.createElement('div');lbl.innerHTML=x.d.label;
+    fH+='<div class="nitem"><div class="ndot"></div><div class="ntext"><span class="nname">'+lbl.textContent+'</span> ('+x.s.toFixed(1)+') \u2014 '+(fD[x.d.id]||'')+'</div></div>';
+  });
+  fH+='</div>';
+  var wH='<div class="narr-card w"><div class="narr-title">Points \u00e0 d\u00e9velopper</div>';
+  sorted.slice(-3).reverse().forEach(function(x){
+    var lbl=document.createElement('div');lbl.innerHTML=x.d.label;
+    wH+='<div class="nitem"><div class="ndot"></div><div class="ntext"><span class="nname">'+lbl.textContent+'</span> ('+x.s.toFixed(1)+') \u2014 '+(wD[x.d.id]||'')+'</div></div>';
+  });
+  wH+='</div>';
+  fw.innerHTML=fH+wH;
+
+  /* TENSIONS */
+  var sc={};
+  DIMS.forEach(function(d,i){sc[d.id]=scores[i];});
+  var tensions=[
+    {ok:sc.action>=3.8&&sc.execution<=3.0,col:'#B54030',icon:'!',title:'Action forte, ex\u00e9cution fragile',desc:'Vous d\u00e9marrez beaucoup et finalisez peu. Risque de dispersion et d\u2019\u00e9puisement sans livrables tangibles.'},
+    {ok:sc.learning>=3.8&&sc.grit<=3.0,col:'#C8882A',icon:'~',title:'Agilit\u00e9 sans pers\u00e9v\u00e9rance',desc:'Vous pivotez vite mais la continuit\u00e9 sur un cap manque. Risque de ne jamais capitaliser avant de changer de direction.'},
+    {ok:sc.opportunity>=3.8&&sc.execution<=3.0,col:'#C8882A',icon:'o',title:'Vision sans ex\u00e9cution',desc:'R\u00e9pertoire d\u2019id\u00e9es riche, mais les livrables tardent. Fort en exploration, faible en consolidation.'},
+    {ok:sc.autonomy>=3.8&&sc.influence<=3.0,col:'#B54030',icon:'/',title:'Autonomie forte, mobilisation faible',desc:'Vous agissez efficacement seul(e), mais l\u2019impact reste limit\u00e9 par la difficult\u00e9 \u00e0 embarquer les autres.'},
+    {ok:sc.uncertainty<=3.0&&sc.risk<=3.0,col:'#B54030',icon:'=',title:'Double frein : incertitude et risque',desc:'La combinaison faible tol\u00e9rance \u00e0 l\u2019ambigu\u00eft\u00e9 et faible prise de risque cr\u00e9e une posture d\u2019attente chronique.'},
+    {ok:sc.execution>=4.0&&sc.opportunity<=3.0,col:'#C8882A',icon:'+',title:'Ex\u00e9cution sans cap opportuniste',desc:'Excellent(e) ex\u00e9cutant(e), mais risque d\u2019optimiser sur la mauvaise cible faute de d\u00e9tection d\u2019opportunit\u00e9s.'},
+    {ok:sc.grit>=4.0&&sc.learning<=3.0,col:'#C8882A',icon:'x',title:'Pers\u00e9v\u00e9rance sans adaptation',desc:'Continue sans apprendre. Risque d\u2019ent\u00eatement non r\u00e9flexif et d\u2019\u00e9puisement sur des approches inefficaces.'}
+  ];
+  var active=tensions.filter(function(t){return t.ok;});
+  var tlist=$('t-list');
+  tlist.innerHTML=active.length===0
+    ?'<p style="font-size:13px;color:#8A8A84;padding:.5rem 0">Aucune tension critique d\u00e9tect\u00e9e. Le profil est relativement \u00e9quilibr\u00e9.</p>'
+    :active.map(function(t){
+      return '<div class="t-card" style="border-left-color:'+t.col+'">'
+        +'<div class="t-icon" style="background:'+t.col+'22;color:'+t.col+'">'+t.icon+'</div>'
+        +'<div><div class="t-title">'+t.title+'</div><div class="t-desc">'+t.desc+'</div></div></div>';
+    }).join('');
+
+  /* ACTIONS */
+  var acts=[
+    {ok:sc.execution<=3.0,tag:'Discipline d\u2019ex\u00e9cution',txt:'Choisissez un seul projet prioritaire par p\u00e9riode de 4 semaines. D\u00e9finissez un livrable minimum pr\u00e9cis avant de d\u00e9marrer. Mesurez le taux de finalisation, pas le nombre d\u2019initiatives.'},
+    {ok:sc.grit<=3.0,tag:'Pers\u00e9v\u00e9rance',txt:'Avant d\u2019abandonner un projet difficile, posez-vous la question : ai-je vraiment test\u00e9 trois approches diff\u00e9rentes\u00a0? Fixez un horizon minimum d\u2019engagement non n\u00e9gociable.'},
+    {ok:sc.influence<=3.0,tag:'Influence et mobilisation',txt:'Pratiquez la mobilisation \u00e0 petite \u00e9chelle : pr\u00e9sentez votre projet \u00e0 un pair et demandez-lui explicitement une contribution. La comp\u00e9tence d\u2019influence se construit par r\u00e9p\u00e9tition d\u00e9lib\u00e9r\u00e9e.'},
+    {ok:sc.uncertainty<=3.0,tag:'Tol\u00e9rance \u00e0 l\u2019incertitude',txt:'Entra\u00eenez-vous \u00e0 prendre des micro-d\u00e9cisions avec d\u00e9lib\u00e9r\u00e9ment peu d\u2019informations. L\u2019objectif n\u2019est pas d\u2019\u00e9liminer l\u2019inconfort de l\u2019ambigu\u00eft\u00e9, mais de tol\u00e9rer d\u2019agir malgr\u00e9 lui.'},
+    {ok:sc.efficacy<=3.0,tag:'Sentiment d\u2019efficacit\u00e9',txt:'Reconstituez mentalement vos succ\u00e8s pass\u00e9s dans des situations nouvelles. La self-efficacy se renforce par la m\u00e9moire des preuves concr\u00e8tes, pas par la confiance abstraite.'},
+    {ok:sc.risk<=3.0,tag:'Engagement face au risque',txt:'Distinguez risque per\u00e7u et risque r\u00e9el. Listez le pire sc\u00e9nario envisageable et \u00e9valuez sa probabilit\u00e9 r\u00e9elle. L\u2019aversion au risque s\u2019alimente souvent d\u2019une surestimation des cons\u00e9quences.'},
+    {ok:sc.opportunity<=3.0,tag:'Orientation opportunit\u00e9',txt:'Consacrez 30 minutes par semaine \u00e0 explorer un domaine adjacent au v\u00f4tre sans objectif pr\u00e9d\u00e9fini. La d\u00e9tection d\u2019opportunit\u00e9s est une comp\u00e9tence d\u2019attention qui se d\u00e9veloppe par exposition r\u00e9guli\u00e8re.'}
+  ];
+  var actAct=acts.filter(function(a){return a.ok;}).slice(0,4);
+  var alist=$('a-list');
+  alist.innerHTML=actAct.length===0
+    ?'<p style="font-size:13px;color:#8A8A84;padding:.5rem 0">Profil globalement solide. Consolidez vos forces et maintenez les pratiques en place.</p>'
+    :actAct.map(function(a,i){
+      return '<div class="a-card"><div class="a-num">'+(i+1)+'</div>'
+        +'<div><div class="a-tag">'+a.tag+'</div><div class="a-text">'+a.txt+'</div></div></div>';
+    }).join('');
+
+  /* RADAR */
+  if(chart){chart.destroy();chart=null;}
+  var isDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var gridC=isDark?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.07)';
+  var radarLabels=DIMS.map(function(d){var x=document.createElement('div');x.innerHTML=d.label;return x.textContent;});
+  chart=new Chart(document.getElementById('radarChart'),{
+    type:'radar',
+    data:{
+      labels:radarLabels,
+      datasets:[{
+        data:scores,
+        borderColor:'#2D6B4A',borderWidth:2,
+        backgroundColor:'rgba(45,107,74,0.08)',
+        pointBackgroundColor:scores.map(function(s){return zone(s).bar;}),
+        pointBorderColor:scores.map(function(s){return zone(s).bar;}),
+        pointRadius:5,pointHoverRadius:7
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:function(ctx){return ' '+ctx.raw.toFixed(1)+' / 5 - '+zone(ctx.raw).label;}}}
+      },
+      scales:{r:{
+        min:1,max:5,
+        ticks:{stepSize:1,color:'#999',font:{size:11},backdropColor:'transparent'},
+        grid:{color:gridC},angleLines:{color:gridC},
+        pointLabels:{color:isDark?'#bbb':'#555',font:{size:11}}
+      }}
+    }
+  });
+
+  /* BOUTON EXPORT CSV */
+  var csvData=buildCSV(scores,mcScore);
+  $('btn-copy-data').addEventListener('click',function(){
+    navigator.clipboard.writeText(csvData).then(function(){
+      $('btn-copy-data').textContent='Copi\u00e9 !';
+      setTimeout(function(){$('btn-copy-data').textContent='Copier les donn\u00e9es brutes (CSV)';},2000);
+    }).catch(function(){
+      var ta=document.createElement('textarea');
+      ta.value=csvData;document.body.appendChild(ta);ta.select();
+      document.execCommand('copy');document.body.removeChild(ta);
+      $('btn-copy-data').textContent='Copi\u00e9 !';
+      setTimeout(function(){$('btn-copy-data').textContent='Copier les donn\u00e9es brutes (CSV)';},2000);
+    });
+  });
+}
+
+function labelStatut(s){
+  var m={etudiant:'&#201;tudiant(e)',salarie:'Salari\u00e9(e)',entrepreneur:'Entrepreneur(e)',independant:'Ind\u00e9pendant(e)',autre:'Autre'};
+  return m[s]||s;
+}
+
+})();
+</script>
+</body>
+</html>
